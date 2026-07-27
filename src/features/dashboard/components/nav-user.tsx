@@ -22,6 +22,9 @@ import {
 } from "@/components/ui/sidebar"
 import { User03Icon, UnfoldMoreIcon, LogOut } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
+import { useRouter } from "next/navigation"
+import { useAuthStore } from "@/features/auth/store/useAuthStore"
+import { api, getAvatarUrl } from "@/lib/api"
 
 export function NavUser({
   user,
@@ -33,6 +36,24 @@ export function NavUser({
   }
 }) {
   const { isMobile } = useSidebar()
+  const router = useRouter()
+  const logout = useAuthStore((state) => state.logout)
+
+  const handleLogout = async () => {
+    try {
+      await api.post("/auth/logout")
+    } catch (error) {
+      console.log("Error al invalidar sesión en el backend:", error)
+    } finally {
+      logout()
+      router.push("/")
+    }
+  }
+
+  const dbUser = useAuthStore((state) => state.user);
+  const initials = dbUser
+    ? `${dbUser.firstName?.trim()[0] || ""}${dbUser.lastName?.trim()[0] || ""}`.toUpperCase()
+    : "U";
 
   return (
     <SidebarMenu>
@@ -44,8 +65,8 @@ export function NavUser({
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               <Avatar className="h-8 w-8 rounded-lg">
-                <AvatarImage src={user.avatar} alt={user.name} />
-                <AvatarFallback className="rounded-lg">CN</AvatarFallback>
+                <AvatarImage src={getAvatarUrl(user.avatar)} alt={user.name} />
+                <AvatarFallback className="rounded-lg">{initials}</AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">{user.name}</span>
@@ -63,8 +84,8 @@ export function NavUser({
             <DropdownMenuLabel className="p-0 font-normal">
               <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                 <Avatar className="h-8 w-8 rounded-lg">
-                  <AvatarImage src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
-                  <AvatarFallback className="rounded-lg">CN</AvatarFallback>
+                  <AvatarImage src={getAvatarUrl(user.avatar)} alt={user.name} className="w-full h-full object-cover" />
+                  <AvatarFallback className="rounded-lg">{initials}</AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">{user.name}</span>
@@ -74,13 +95,13 @@ export function NavUser({
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={() => router.push("/dashboard/perfil")} className="cursor-pointer">
                 <HugeiconsIcon icon={User03Icon} className="mr-2 h-4 w-4" />
                 Perfil
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
+            <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-red-600 focus:text-red-600 focus:bg-red-50 dark:text-red-400 dark:focus:bg-red-950/20">
               <HugeiconsIcon icon={LogOut} className="mr-2 h-4 w-4" />
               Cerrar sesión
             </DropdownMenuItem>

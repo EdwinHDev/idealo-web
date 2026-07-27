@@ -46,6 +46,16 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --animate-loading-bar: loading-bar 1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+
+  @keyframes loading-bar {
+    0% {
+      transform: scaleX(0);
+    }
+    100% {
+      transform: scaleX(1);
+    }
+  }
 }
 
 :root {
@@ -127,4 +137,143 @@
   html {
     @apply font-sans;
   }
+}
+
+@utility bg-grid-pattern {
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ===== SearchableSelect Component ===== */
+.searchable-select-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.searchable-select-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--input);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0 10px;
+  height: 36px;
+  cursor: text;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.searchable-select-input-row:focus-within {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 20%, transparent);
+}
+
+.searchable-select-wrapper.has-error .searchable-select-input-row {
+  border-color: var(--destructive);
+}
+
+.searchable-select-input-row.is-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.searchable-select-icon-left {
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.searchable-select-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1;
+  padding: 0;
+  min-width: 0;
+}
+
+.searchable-select-input::placeholder {
+  color: var(--muted-foreground);
+}
+
+.searchable-select-input:disabled {
+  cursor: not-allowed;
+}
+
+.searchable-select-clear {
+  background: none;
+  border: none;
+  padding: 2px;
+  cursor: pointer;
+  color: var(--muted-foreground);
+  display: flex;
+  align-items: center;
+  border-radius: 4px;
+  flex-shrink: 0;
+  transition: color 0.1s;
+}
+
+.searchable-select-clear:hover {
+  color: var(--foreground);
+}
+
+.searchable-select-chevron {
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.searchable-select-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 200;
+  background-color: var(--popover);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  max-height: 280px;
+  overflow-y: auto;
+  animation: searchable-dropdown-in 0.12s ease;
+}
+
+@keyframes searchable-dropdown-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.searchable-select-loading,
+.searchable-select-empty {
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+.searchable-select-option {
+  padding: 8px 12px;
+  font-size: 0.875rem;
+  color: var(--popover-foreground);
+  cursor: pointer;
+  transition: background-color 0.1s;
+  user-select: none;
+}
+
+.searchable-select-option.is-focused,
+.searchable-select-option:hover {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.searchable-select-option.is-selected {
+  background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--primary);
+  font-weight: 500;
 }

@@ -5,11 +5,13 @@ import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/c
 import { ProjectorIcon, UnfoldMoreIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 interface Item {
   name: string;
   logo: any;
-  plan: string;
+  plan?: string;
+  url?: string;
 }
 
 interface Props {
@@ -19,6 +21,7 @@ interface Props {
 export const Business = ({ items }: Props) => {
 
   const { isMobile } = useSidebar()
+  const router = useRouter()
 
   return (
     <SidebarMenu>
@@ -51,7 +54,8 @@ export const Business = ({ items }: Props) => {
             {items.map((item, index) => (
               <DropdownMenuItem
                 key={index}
-                className="gap-2 p-2"
+                className="gap-2 p-2 cursor-pointer"
+                onClick={() => item.url && router.push(item.url)}
               >
                 <div className="flex size-6 items-center justify-center rounded-md border">
                   <HugeiconsIcon icon={item.logo} className="size-3.5 shrink-0" />
